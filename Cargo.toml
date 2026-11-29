@@ -1,6 +1,6 @@
 [package]
 name = "resource-id"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 authors = [
     "DJ Spatoulas <dspatoulas21@gmail.com>"
@@ -9,13 +9,20 @@ description = "A step towards generating more useful and intuitive unique resour
 license-file = "LICENSE"
 repository = "https://github.com/dspatoulas/resource-id"
 
+[features]
+default = ["sqlx"]
+# Storing a ResourceID in Postgres through sqlx. On by default. Turn it off, with
+# `default-features = false`, in a program that has no database: it then does not
+# build sqlx.
+sqlx = ["dep:sqlx"]
+
 [dependencies]
 
 # Web Frameworks
 schemars = { version = "1.2.0" }
 
 # Database libs
-sqlx = { version = "0.8.6", features = ["tls-rustls", "postgres", "time", "runtime-tokio-rustls"] }
+sqlx = { version = "0.8.6", features = ["tls-rustls", "postgres", "time", "runtime-tokio-rustls"], optional = true }
 
 # Core Utility libs
 thiserror = "2"
