@@ -44,3 +44,17 @@ that's an alternative to UUIDs. ULIDs are designed to be easy to sort and human-
 - **Compact**: `ULID`s are compact and easy to handle
 - **URL safe**: `ULID`s are URL safe because they don't contain special characters
 - **Monotonic**: `ULID`s can detect and handle the same millisecond
+
+## Features
+
+| Feature | Default | What it adds |
+|---|---|---|
+| `sqlx` | on | Storing a `ResourceID` in Postgres through `sqlx`, as a `VARCHAR`: the `Type`, `Encode` and `Decode` implementations. |
+
+A program with no database turns it off, and does not build `sqlx`:
+
+```toml
+resource-id = { git = "https://github.com/dspatoulas/urid.git", version = "0.2.1", default-features = false }
+```
+
+It can still make an identifier, read one from text, print it, and serialize it.

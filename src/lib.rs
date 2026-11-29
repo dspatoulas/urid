@@ -1,3 +1,5 @@
+#[cfg(feature = "sqlx")]
+mod postgres;
 mod ulid;
 
 use std::borrow::Cow;
@@ -7,8 +9,6 @@ use std::str::FromStr;
 
 use schemars::{json_schema, JsonSchema, Schema};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sqlx::postgres::{PgArgumentBuffer, PgTypeInfo, PgValueRef};
-use sqlx::{Decode, Encode, Postgres, Type};
 use thiserror::Error;
 use crate::ulid::Ulid;
 
@@ -96,34 +96,6 @@ impl FromStr for ResourceID {
         let ulid = Ulid::from_str(ulid_str).map_err(ResourceIDError::UnableToDecodeUlid)?;
 
         Ok(ResourceID { resource: String::from(resource_str.to_uppercase()), ulid })
-    }
-}
-
-impl Type<Postgres> for ResourceID {
-    fn type_info() -> PgTypeInfo {
-        PgTypeInfo::with_name("VARCHAR")
-    }
-
-    fn compatible(ty: &PgTypeInfo) -> bool {
-        *ty == PgTypeInfo::with_name("VARCHAR")
-    }
-}
-
-impl Encode<'_, Postgres> for ResourceID {
-    fn encode_by_ref(
-        &self,
-        buf: &mut PgArgumentBuffer,
-    ) -> Result<sqlx::encode::IsNull, sqlx::error::BoxDynError> {
-        let value = self.to_string();
-        buf.extend_from_slice(value.as_bytes());
-        Ok(sqlx::encode::IsNull::No)
-    }
-}
-
-impl<'r> Decode<'r, Postgres> for ResourceID {
-    fn decode(value: PgValueRef<'r>) -> Result<Self, sqlx::error::BoxDynError> {
-        let str_value = value.as_str()?;
-        ResourceID::from_str(str_value).map_err(|e| e.into())
     }
 }
 
